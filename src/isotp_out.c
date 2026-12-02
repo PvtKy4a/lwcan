@@ -112,7 +112,10 @@ void isotp_sent(void *arg, lwcanerr_t error)
 
     if (error != ERROR_OK)
     {
-        isotp_remove_buffer(flow, flow->buffer);
+        if (flow->state != ISOTP_TX_FC || flow->fs != FS_OVERFLOW)
+        {
+            isotp_remove_buffer(flow, flow->buffer);
+        }
 
         flow->state = ISOTP_IDLE;
 
@@ -227,7 +230,10 @@ void isotp_output(void *arg)
     }
 
 error:
-    isotp_remove_buffer(flow, flow->buffer);
+    if (flow->state != ISOTP_TX_FC || flow->fs != FS_OVERFLOW)
+    {
+        isotp_remove_buffer(flow, flow->buffer);
+    }
 
     flow->state = ISOTP_IDLE;
 
